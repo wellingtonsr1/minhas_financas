@@ -51,3 +51,52 @@ A meta de abertura fria também não foi atingida no emulador com build de debug
 - Medir abertura fria e quadros no release, em aparelho físico com GPU.
 - Guardar o keystore e a senha em local seguro; sem eles não é possível atualizar o APK.
 
+---
+
+## SPEC 002 — Módulo de Contas (2026-12-25)
+
+| Item | Resultado |
+|---|---|
+| Build debug e release | PASSOU (APK 1,7 MB, assinado) |
+| Testes unitários | 40 de 40 passaram |
+| Testes de banco e migração | 13 de 13 passaram |
+| Testes de interface do módulo | 22 de 22 passaram |
+| Testes de integração do app | 15 de 15 passaram |
+| Lint | 0 erros, 55 avisos |
+
+### Migração do Room
+
+- Versão 1 para 2 com `MIGRATION_1_2`. Preserva `app_metadata`.
+- `Migration1To2Test` valida o esquema exportado da versão 2.
+- Sem `fallbackToDestructiveMigration`.
+
+### Desempenho
+
+Medido no emulador com renderização por software:
+
+- 1.000 contas e 100.000 lançamentos.
+- Lista com saldos: 44 ms.
+- Consulta de saldo de uma conta: 3 ms.
+- Inserção dos 100.000 lançamentos: 12,3 s (só no teste de carga).
+
+As metas NFR-001 (1 s) e NFR-002 (200 ms) foram atingidas na consulta.
+
+### Offline e privacidade
+
+- O app não pede permissão de internet (`OfflineTest`).
+- Nenhuma dependência de rede foi adicionada.
+
+### Decisões de implementação
+
+- Adicionada a biblioteca `androidx.hilt:hilt-navigation-compose:1.2.0`, necessária para
+  ViewModels com Hilt em Compose. Nenhuma outra dependência nova.
+- A rota `contas` passou a abrir o módulo novo. Quatro testes da SPEC 001 tiveram o texto
+  esperado atualizado para "Nova conta".
+- `MainNavigationTest` e `StateRestorationTest` passaram a usar `MainActivity` para ter
+  Hilt disponível.
+
+### Pendências
+
+- Medir 60 fps das telas novas em aparelho físico.
+- Revisão visual das telas novas em aparelho físico.
+- Editar, cancelar e estornar transferência ficam para a SPEC 004.

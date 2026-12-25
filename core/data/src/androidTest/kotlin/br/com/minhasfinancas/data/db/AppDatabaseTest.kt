@@ -30,7 +30,7 @@ class AppDatabaseTest {
 
     @Test
     fun criaVersaoAtualELeAppMetadata() = runTest {
-        assertEquals(1, AppDatabase.VERSION)
+        assertEquals(2, AppDatabase.VERSION)
         val dao = database.appMetadataDao()
         dao.upsert(AppMetadataEntity(schemaVersion = 1, createdAt = 100L))
         assertEquals(1, dao.read()?.schemaVersion)

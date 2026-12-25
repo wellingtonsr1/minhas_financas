@@ -17,10 +17,10 @@ class StateRestorationTest {
     @Test
     fun restauraDestinoAposRecriacao() {
         rule.onAllNodesWithText("Contas").onFirst().performClick()
-        rule.onNodeWithText("Suas contas financeiras.").assertExists()
+        rule.onNodeWithText("Nova conta").assertExists()
 
         rule.activityRule.scenario.recreate()
 
-        rule.onNodeWithText("Suas contas financeiras.").assertExists()
+        rule.onNodeWithText("Nova conta").assertExists()
     }
 }

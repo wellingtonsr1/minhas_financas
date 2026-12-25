@@ -17,7 +17,7 @@ class BackNavigationTest {
     @Test
     fun voltarDeUmDestinoLevaAoPainel() {
         rule.onAllNodesWithText("Contas").onFirst().performClick()
-        rule.onNodeWithText("Suas contas financeiras.").assertExists()
+        rule.onNodeWithText("Nova conta").assertExists()
 
         rule.runOnUiThread {
             rule.activity.onBackPressedDispatcher.onBackPressed()

@@ -18,11 +18,13 @@ fun ScreenScaffold(
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
+    floatingActionButton: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     Scaffold(
         modifier = modifier,
         topBar = { AppTopBar(title = title, onBack = onBack, actions = actions) },
+        floatingActionButton = { floatingActionButton?.invoke() },
     ) { paddingValues ->
         Box(
             modifier = Modifier

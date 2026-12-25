@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import br.com.minhasfinancas.data.db.AppDatabase
 import br.com.minhasfinancas.data.db.AppMetadataDao
+import br.com.minhasfinancas.data.db.MIGRATION_1_2
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -19,6 +20,7 @@ object DatabaseModule {
     @Singleton
     fun provideAppDatabase(@ApplicationContext context: Context): AppDatabase =
         Room.databaseBuilder(context, AppDatabase::class.java, AppDatabase.NAME)
+            .addMigrations(MIGRATION_1_2)
             .build()
 
     @Provides

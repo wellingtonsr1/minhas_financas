@@ -23,7 +23,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import br.com.minhasfinancas.feature.ContasScreen
+import br.com.minhasfinancas.accounts.detail.AccountDetailRoute
+import br.com.minhasfinancas.accounts.form.AccountFormRoute
+import br.com.minhasfinancas.accounts.history.AccountHistoryRoute
+import br.com.minhasfinancas.accounts.list.AccountsListRoute
+import br.com.minhasfinancas.accounts.navigation.AccountsRoutes
+import br.com.minhasfinancas.accounts.transfer.TransferRoute
 import br.com.minhasfinancas.feature.MaisScreen
 import br.com.minhasfinancas.feature.MovimentacoesScreen
 import br.com.minhasfinancas.feature.PainelScreen
@@ -90,7 +95,53 @@ fun AppNavHost(
             ) {
                 composable(AppDestination.PAINEL.route) { PainelScreen() }
                 composable(AppDestination.MOVIMENTACOES.route) { MovimentacoesScreen() }
-                composable(AppDestination.CONTAS.route) { ContasScreen() }
+                composable(AccountsRoutes.LIST) {
+                    AccountsListRoute(
+                        onCreate = { navController.navigate(AccountsRoutes.NEW) },
+                        onOpen = { id -> navController.navigate(AccountsRoutes.detail(id)) },
+                    )
+                }
+                composable(AccountsRoutes.NEW) {
+                    AccountFormRoute(
+                        onDone = { navController.popBackStack() },
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+                composable(
+                    route = AccountsRoutes.DETAIL,
+                    arguments = listOf(navArgument(AccountsRoutes.ARG_ID) { type = NavType.LongType }),
+                ) {
+                    AccountDetailRoute(
+                        onBack = { navController.popBackStack() },
+                        onEdit = { id -> navController.navigate(AccountsRoutes.edit(id)) },
+                        onHistory = { id -> navController.navigate(AccountsRoutes.history(id)) },
+                        onTransfer = { id -> navController.navigate(AccountsRoutes.transfer(id)) },
+                    )
+                }
+                composable(
+                    route = AccountsRoutes.EDIT,
+                    arguments = listOf(navArgument(AccountsRoutes.ARG_ID) { type = NavType.LongType }),
+                ) {
+                    AccountFormRoute(
+                        onDone = { navController.popBackStack() },
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+                composable(
+                    route = AccountsRoutes.HISTORY,
+                    arguments = listOf(navArgument(AccountsRoutes.ARG_ID) { type = NavType.LongType }),
+                ) {
+                    AccountHistoryRoute(onBack = { navController.popBackStack() })
+                }
+                composable(
+                    route = AccountsRoutes.TRANSFER,
+                    arguments = listOf(navArgument(AccountsRoutes.ARG_ID) { type = NavType.LongType }),
+                ) {
+                    TransferRoute(
+                        onBack = { navController.popBackStack() },
+                        onDone = { navController.popBackStack() },
+                    )
+                }
                 composable(AppDestination.PLANEJAMENTO.route) { PlanejamentoScreen() }
                 composable(AppDestination.MAIS.route) { MaisScreen() }
             }

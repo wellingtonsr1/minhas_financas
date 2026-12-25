@@ -19,7 +19,7 @@ class MainNavigationTest {
         rule.onNodeWithText("Visão geral das suas finanças.").assertExists()
 
         rule.onAllNodesWithText("Contas").onFirst().performClick()
-        rule.onNodeWithText("Suas contas financeiras.").assertExists()
+        rule.onNodeWithText("Nova conta").assertExists()
 
         rule.onAllNodesWithText("Planejamento").onFirst().performClick()
         rule.onNodeWithText("Seus planos e metas.").assertExists()
