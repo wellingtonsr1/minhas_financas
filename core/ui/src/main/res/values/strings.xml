@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="state_loading">Carregando…</string>
+    <string name="state_empty_title">Nada por aqui</string>
+    <string name="state_empty_message">Ainda não há dados para mostrar.</string>
+    <string name="state_error_title">Não foi possível carregar</string>
+    <string name="error_not_found">Registro não encontrado.</string>
+    <string name="error_storage">Falha ao acessar os dados locais.</string>
+    <string name="error_unknown">Ocorreu um erro inesperado.</string>
+    <string name="error_validation">Revise os campos destacados.</string>
+    <string name="action_retry">Tentar novamente</string>
+    <string name="state_success">Concluído</string>
+    <string name="state_unavailable">Recurso indisponível</string>
+    <string name="action_back">Voltar</string>
+    <string name="action_dismiss">Cancelar</string>
+    <string name="action_confirm">Confirmar</string>
+</resources>

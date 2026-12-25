@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Minhas Finanças</string>
+
+    <string name="nav_painel">Painel</string>
+    <string name="nav_movimentacoes">Movimentações</string>
+    <string name="nav_contas">Contas</string>
+    <string name="nav_planejamento">Planejamento</string>
+    <string name="nav_mais">Mais</string>
+
+    <string name="painel_description">Visão geral das suas finanças.</string>
+    <string name="movimentacoes_description">Suas receitas e despesas.</string>
+    <string name="contas_description">Suas contas financeiras.</string>
+    <string name="planejamento_description">Seus planos e metas.</string>
+    <string name="mais_description">Outros módulos do aplicativo.</string>
+
+    <string name="mais_configuracoes">Configurações</string>
+    <string name="mais_seguranca">Segurança e backup</string>
+    <string name="mais_disponivel_em_breve">Disponível em breve</string>
+</resources>

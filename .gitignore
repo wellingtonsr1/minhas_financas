@@ -1,0 +1,50 @@
+# Android / Kotlin
+
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+local.properties
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+*.ipr
+*.iws
+captures/
+.externalNativeBuild/
+.cxx/
+out/
+
+# Build outputs
+*.apk
+*.aab
+*.ap_
+*.aar
+*.jar
+!gradle-wrapper.jar
+output-metadata.json
+
+# Keystore e assinatura (nunca versionar)
+*.jks
+*.keystore
+keystore.properties
+signing.properties
+
+# Logs e temporários
+*.log
+*.hprof
+*.orig
+*.rej
+*.tmp
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
+# Agente de IA (pode conter credenciais)
+.claude/
+
+# Ambiente local
+.env
+.env.*
