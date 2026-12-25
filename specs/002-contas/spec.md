@@ -55,7 +55,7 @@ próximas SPECs.
   consultada. Alterações posteriores ficam com a SPEC de movimentações.
 - Exclusão definitiva de conta.
 - Multimoedas. Nesta SPEC todos os valores são em Real brasileiro (BRL).
-- Importação, conciliação, relatórios e notificações.
+- Importação de extratos bancários e conciliação automática (fora do escopo — controle manual), relatórios e notificações.
 - Segurança e backup (SPEC 015).
 
 ---

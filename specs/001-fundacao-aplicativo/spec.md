@@ -59,12 +59,12 @@ padronizados e persistência pronta para evoluir.
 
 - Tabelas definitivas de contas, categorias, movimentações, cartões, faturas,
   parcelamentos, recorrências, orçamentos, metas, dívidas, patrimônio, reserva,
-  assinaturas, importação, conciliação, anexos e configurações.
+  assinaturas, importação de extratos bancários, conciliação automática, anexos e configurações.
 - Regras financeiras, cálculos, saldos e relatórios.
 - Autenticação por PIN ou biometria e bloqueio automático (SPEC 015).
 - Backup e restauração (SPEC 015).
 - Painel com indicadores reais (SPECs posteriores).
-- Notificações, importação e exportação.
+- Notificações, importação de extratos bancários e exportação.
 - Sincronização, nuvem e serviços externos.
 
 ---

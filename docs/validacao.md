@@ -100,3 +100,40 @@ As metas NFR-001 (1 s) e NFR-002 (200 ms) foram atingidas na consulta.
 - Medir 60 fps das telas novas em aparelho físico.
 - Revisão visual das telas novas em aparelho físico.
 - Editar, cancelar e estornar transferência ficam para a SPEC 004.
+
+
+---
+
+## Revisão visual — SPEC 002 (2026-12-25)
+
+Inspecionadas no emulador `hotwheels_test` (API 36, 1080x2400, renderização por
+software): lista de contas e cadastro de conta. Detalhe, histórico e transferência
+não foram capturados por limitação da automação de navegação; revisados por
+leitura de código.
+
+### Evidências
+
+- Lista de contas: cabeçalho "Contas", cartão "Total das contas R$ 0,00", campo
+  de pesquisa, filtros (Todas/Ativas/Arquivadas), filtros Tipo e ordenação, estado
+  vazio "Nenhuma conta", FAB "Nova conta", barra inferior com 5 destinos.
+- Cadastro: cabeçalho "Nova conta" com voltar, campos Nome, Instituição, Tipo,
+  Saldo inicial, Data de referência, Descrição, seletor de cor (6 círculos) e
+  ícone (6 ícones), botão "Salvar". Estado de foco com borda destacada no campo
+  de saldo.
+
+### Problemas encontrados
+
+- Anel de seleção de cor usava valor fixo de 3 dp, fora dos tokens do Design System.
+
+### Correções realizadas
+
+- `AccountFormScreen.kt`: anel de seleção de cor passou a usar `Dimens.SpaceXs`
+  (4 dp). Testes unitários do módulo `feature:accounts` reexecutados: todos
+  passaram.
+
+### Pendências que dependem de aparelho físico
+
+- Captura e revisão das telas de detalhe, histórico e transferência.
+- Tema escuro (não validado em aparelho).
+- Responsividade em tablet (não validada).
+- Medição de 60 fps nas telas novas.

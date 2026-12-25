@@ -281,7 +281,7 @@ private fun ColorPicker(selected: Long, onColorChange: (Long) -> Unit) {
                     .size(Dimens.TouchTarget)
                     .background(Color(color), CircleShape)
                     .border(
-                        width = if (color == selected) 3.dp else 0.dp,
+                        width = if (color == selected) Dimens.SpaceXs else 0.dp,
                         color = MaterialTheme.colorScheme.onSurface,
                         shape = CircleShape,
                     )

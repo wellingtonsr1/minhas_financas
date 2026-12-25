@@ -1,6 +1,6 @@
 # Documento Mestre — Minhas Finanças
 
-**Versão:** 1.1.0  
+**Versão:** 1.2.0  
 **Status:** Aprovado para planejamento  
 **Plataforma:** Android  
 **Idioma inicial:** Português do Brasil  
@@ -36,7 +36,6 @@ Desenvolver um aplicativo Android completo, seguro, intuitivo e confiável para 
 - Gerenciar reserva de emergência.
 - Acompanhar a evolução patrimonial.
 - Identificar cobranças recorrentes.
-- Importar e conciliar movimentações bancárias.
 - Gerar relatórios financeiros.
 - Projetar saldos futuros.
 - Preservar a privacidade dos dados.
@@ -404,49 +403,13 @@ Funcionalidades:
 - Histórico.
 - Visualização do custo mensal consolidado.
 
-### 5.15. Importação bancária
+### 5.15. Importação bancária (fora do escopo)
 
-Permitir a importação de movimentações financeiras por arquivos.
+Importação automática de extratos bancários (OFX, CSV) e conciliação bancária automática não fazem parte do escopo. O aplicativo é de controle financeiro manual (decisão de escopo aprovada). Movimentações são registradas manualmente pelo usuário.
 
-Formatos iniciais:
+### 5.16. Conciliação financeira (fora do escopo)
 
-- OFX.
-- CSV.
-
-Funcionalidades:
-
-- Seleção do arquivo.
-- Pré-visualização.
-- Identificação da conta.
-- Validação dos registros.
-- Identificação de possíveis duplicidades.
-- Sugestão de categorias.
-- Confirmação antes da importação.
-- Relatório do resultado.
-
-Nenhuma importação deverá modificar os dados financeiros silenciosamente.
-
-### 5.16. Conciliação financeira
-
-Permitir a comparação entre movimentações cadastradas e movimentações importadas.
-
-Critérios de comparação:
-
-- Valor.
-- Data.
-- Descrição.
-- Conta.
-- Histórico.
-
-Funcionalidades:
-
-- Sugestões de correspondência.
-- Confirmação manual.
-- Rejeição de sugestões.
-- Identificação de divergências.
-- Identificação de duplicidades.
-- Comparação de saldos.
-- Histórico de conciliação.
+Conciliação automática com movimentações bancárias importadas não faz parte do escopo. O usuário confere manualmente seus registros.
 
 ### 5.17. Calendário financeiro
 
@@ -665,10 +628,6 @@ Entidades utilizadas historicamente deverão ser arquivadas quando a exclusão c
 
 Valores projetados não deverão alterar os saldos realizados.
 
-### RN-013 — Importação
-
-Importações deverão ser validadas e confirmadas antes da gravação definitiva.
-
 ### RN-014 — Período financeiro
 
 Os relatórios deverão respeitar a configuração do início do mês financeiro.
@@ -733,7 +692,6 @@ Responsável por:
 - Persistência.
 - Repositórios.
 - Banco de dados.
-- Importação.
 - Exportação.
 - Backup.
 - Restauração.
@@ -774,8 +732,6 @@ Entidades principais:
 | Pagamento | Pagamentos de dívidas |
 | Patrimônio | Bens e ativos |
 | Assinatura | Serviços recorrentes |
-| Importação | Controle de importações |
-| Conciliação | Correspondência bancária |
 | Anexo | Documentos associados |
 | Configuração | Preferências |
 | Histórico | Rastreabilidade |
@@ -992,7 +948,6 @@ Validação da comunicação entre:
 - Banco de dados.
 - Repositórios.
 - Casos de uso.
-- Importação.
 - Exportação.
 - Backup.
 
@@ -1054,7 +1009,7 @@ A implementação deverá seguir o Spec Kit, com especificações independentes,
 | 009 | Patrimônio |
 | 010 | Reserva de emergência |
 | 011 | Calendário financeiro |
-| 012 | Importação e conciliação |
+| 012 | (Fora do escopo — importação e conciliação bancária) |
 | 013 | Planejamento e projeções |
 | 014 | Relatórios financeiros |
 | 015 | Segurança e backup |
@@ -1101,8 +1056,6 @@ A ordem poderá ser ajustada mediante aprovação, sem alteração silenciosa do
 ### Fase 4 — Planejamento e inteligência financeira
 
 - Calendário.
-- Importação.
-- Conciliação.
 - Projeções.
 - Relatórios.
 - Indicadores.
@@ -1288,10 +1241,11 @@ O projeto será considerado funcionalmente completo quando:
 | 0.1.0 | Documento preliminar |
 | 1.0.0 | Consolidação inicial das decisões aprovadas |
 | 1.1.0 | Design System como requisito transversal de UX/UI |
+| 1.2.0 | Decisão de escopo: controle financeiro manual, sem integração bancária |
 
 Alterações futuras deverão seguir versionamento semântico e o processo de governança estabelecido na Constituição.
 
 ---
 
-**Fim do Documento Mestre — Minhas Finanças v1.1.0**
+**Fim do Documento Mestre — Minhas Finanças v1.2.0**
 
