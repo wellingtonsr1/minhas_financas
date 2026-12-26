@@ -5,6 +5,7 @@ enum class LedgerEntryKind(val code: String) {
     EXPENSE("EXPENSE"),
     TRANSFER_IN("TRANSFER_IN"),
     TRANSFER_OUT("TRANSFER_OUT"),
+    CARD_PAYMENT("CARD_PAYMENT"),
     ;
 
     val isTransfer: Boolean

@@ -97,3 +97,184 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
         )
     }
 }
+
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `categories` (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                `name` TEXT NOT NULL,
+                `type` TEXT NOT NULL,
+                `parentId` INTEGER,
+                `colorArgb` INTEGER NOT NULL,
+                `iconKey` TEXT NOT NULL,
+                `status` TEXT NOT NULL,
+                `sortOrder` INTEGER NOT NULL,
+                `createdAt` INTEGER NOT NULL,
+                `archivedAt` INTEGER,
+                FOREIGN KEY(`parentId`) REFERENCES `categories`(`id`)
+                    ON UPDATE NO ACTION ON DELETE RESTRICT
+            )
+            """.trimIndent(),
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_categories_type_status` ON `categories` (`type`, `status`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_categories_parentId` ON `categories` (`parentId`)")
+    }
+}
+
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `ledger_entries_new` (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                `accountId` INTEGER NOT NULL,
+                `kind` TEXT NOT NULL,
+                `amountCents` INTEGER NOT NULL,
+                `occurredOnEpochDay` INTEGER NOT NULL,
+                `description` TEXT,
+                `transferId` INTEGER,
+                `createdAt` INTEGER NOT NULL,
+                `categoryId` INTEGER,
+                `settledOnEpochDay` INTEGER,
+                `notes` TEXT,
+                `status` TEXT NOT NULL DEFAULT 'SETTLED',
+                `updatedAt` INTEGER,
+                `cancelledAt` INTEGER,
+                FOREIGN KEY(`accountId`) REFERENCES `accounts`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT,
+                FOREIGN KEY(`transferId`) REFERENCES `transfers`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT,
+                FOREIGN KEY(`categoryId`) REFERENCES `categories`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT
+            )
+            """.trimIndent(),
+        )
+        db.execSQL(
+            """
+            INSERT INTO `ledger_entries_new` (
+                `id`, `accountId`, `kind`, `amountCents`, `occurredOnEpochDay`,
+                `description`, `transferId`, `createdAt`, `status`
+            )
+            SELECT
+                `id`, `accountId`, `kind`, `amountCents`, `occurredOnEpochDay`,
+                `description`, `transferId`, `createdAt`, 'SETTLED'
+            FROM `ledger_entries`
+            """.trimIndent(),
+        )
+        db.execSQL("DROP TABLE `ledger_entries`")
+        db.execSQL("ALTER TABLE `ledger_entries_new` RENAME TO `ledger_entries`")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_ledger_account_date` ON `ledger_entries` (`accountId`, `occurredOnEpochDay`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_ledger_transfer_id` ON `ledger_entries` (`transferId`)")
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_ledger_transfer_account` ON `ledger_entries` (`transferId`, `accountId`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_ledger_category_id` ON `ledger_entries` (`categoryId`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_ledger_status` ON `ledger_entries` (`status`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_ledger_date` ON `ledger_entries` (`occurredOnEpochDay`)")
+
+        db.execSQL("ALTER TABLE `transfers` ADD COLUMN `status` TEXT NOT NULL DEFAULT 'SETTLED'")
+        db.execSQL("ALTER TABLE `transfers` ADD COLUMN `notes` TEXT")
+        db.execSQL("ALTER TABLE `transfers` ADD COLUMN `updatedAt` INTEGER")
+        db.execSQL("ALTER TABLE `transfers` ADD COLUMN `cancelledAt` INTEGER")
+    }
+}
+
+val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `credit_cards` (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                `name` TEXT NOT NULL,
+                `institution` TEXT NOT NULL,
+                `brand` TEXT NOT NULL,
+                `totalLimitCents` INTEGER NOT NULL,
+                `closingDay` INTEGER NOT NULL,
+                `dueDay` INTEGER NOT NULL,
+                `colorArgb` INTEGER NOT NULL,
+                `iconKey` TEXT NOT NULL,
+                `description` TEXT,
+                `status` TEXT NOT NULL,
+                `createdAt` INTEGER NOT NULL,
+                `archivedAt` INTEGER
+            )
+            """.trimIndent(),
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_credit_cards_status` ON `credit_cards` (`status`)")
+
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `card_invoices` (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                `cardId` INTEGER NOT NULL,
+                `referenceYearMonth` TEXT NOT NULL,
+                `closingEpochDay` INTEGER NOT NULL,
+                `dueEpochDay` INTEGER NOT NULL,
+                `status` TEXT NOT NULL,
+                `paidCents` INTEGER NOT NULL,
+                `createdAt` INTEGER NOT NULL,
+                FOREIGN KEY(`cardId`) REFERENCES `credit_cards`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT
+            )
+            """.trimIndent(),
+        )
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_card_invoices_card_ym` ON `card_invoices` (`cardId`, `referenceYearMonth`)")
+
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `card_purchases` (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                `cardId` INTEGER NOT NULL,
+                `categoryId` INTEGER NOT NULL,
+                `description` TEXT NOT NULL,
+                `merchant` TEXT,
+                `totalAmountCents` INTEGER NOT NULL,
+                `installmentsCount` INTEGER NOT NULL,
+                `purchaseEpochDay` INTEGER NOT NULL,
+                `notes` TEXT,
+                `status` TEXT NOT NULL,
+                `createdAt` INTEGER NOT NULL,
+                FOREIGN KEY(`cardId`) REFERENCES `credit_cards`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT,
+                FOREIGN KEY(`categoryId`) REFERENCES `categories`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT
+            )
+            """.trimIndent(),
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_card_purchases_card` ON `card_purchases` (`cardId`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_card_purchases_category` ON `card_purchases` (`categoryId`)")
+
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `card_installments` (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                `purchaseId` INTEGER NOT NULL,
+                `invoiceId` INTEGER NOT NULL,
+                `installmentNumber` INTEGER NOT NULL,
+                `totalInstallments` INTEGER NOT NULL,
+                `amountCents` INTEGER NOT NULL,
+                `status` TEXT NOT NULL,
+                FOREIGN KEY(`purchaseId`) REFERENCES `card_purchases`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT,
+                FOREIGN KEY(`invoiceId`) REFERENCES `card_invoices`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT
+            )
+            """.trimIndent(),
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_card_installments_purchase` ON `card_installments` (`purchaseId`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_card_installments_invoice` ON `card_installments` (`invoiceId`)")
+
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `card_payments` (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                `invoiceId` INTEGER NOT NULL,
+                `accountId` INTEGER NOT NULL,
+                `ledgerEntryId` INTEGER NOT NULL,
+                `amountCents` INTEGER NOT NULL,
+                `paymentEpochDay` INTEGER NOT NULL,
+                `notes` TEXT,
+                `createdAt` INTEGER NOT NULL,
+                FOREIGN KEY(`invoiceId`) REFERENCES `card_invoices`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT,
+                FOREIGN KEY(`accountId`) REFERENCES `accounts`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT,
+                FOREIGN KEY(`ledgerEntryId`) REFERENCES `ledger_entries`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT
+            )
+            """.trimIndent(),
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_card_payments_invoice` ON `card_payments` (`invoiceId`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_card_payments_account` ON `card_payments` (`accountId`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_card_payments_ledger` ON `card_payments` (`ledgerEntryId`)")
+    }
+}

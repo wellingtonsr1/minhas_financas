@@ -9,8 +9,14 @@ import androidx.room.RoomDatabase
         AccountEntity::class,
         TransferEntity::class,
         LedgerEntryEntity::class,
+        CategoryEntity::class,
+        CreditCardEntity::class,
+        CardInvoiceEntity::class,
+        CardPurchaseEntity::class,
+        CardInstallmentEntity::class,
+        CardPaymentEntity::class,
     ],
-    version = 2,
+    version = 5,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -18,9 +24,12 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun accountDao(): AccountDao
     abstract fun transferDao(): TransferDao
     abstract fun ledgerEntryDao(): LedgerEntryDao
+    abstract fun categoryDao(): CategoryDao
+    abstract fun transactionDao(): TransactionDao
+    abstract fun cardDao(): CardDao
 
     companion object {
         const val NAME = "minhas_financas.db"
-        const val VERSION = 2
+        const val VERSION = 5
     }
 }

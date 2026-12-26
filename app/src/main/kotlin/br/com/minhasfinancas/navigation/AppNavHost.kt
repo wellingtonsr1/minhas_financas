@@ -29,10 +29,23 @@ import br.com.minhasfinancas.accounts.history.AccountHistoryRoute
 import br.com.minhasfinancas.accounts.list.AccountsListRoute
 import br.com.minhasfinancas.accounts.navigation.AccountsRoutes
 import br.com.minhasfinancas.accounts.transfer.TransferRoute
+import br.com.minhasfinancas.cards.detail.CardDetailScreen
+import br.com.minhasfinancas.cards.form.CardFormScreen
+import br.com.minhasfinancas.cards.invoice.CardInvoiceDetailScreen
+import br.com.minhasfinancas.cards.list.CardsListScreen
+import br.com.minhasfinancas.cards.navigation.CardsRoutes
+import br.com.minhasfinancas.cards.purchase.CardPurchaseFormScreen
+import br.com.minhasfinancas.categories.form.CategoryFormScreen
+import br.com.minhasfinancas.categories.list.CategoriesListScreen
+import br.com.minhasfinancas.categories.navigation.CategoriesRoutes
 import br.com.minhasfinancas.feature.MaisScreen
-import br.com.minhasfinancas.feature.MovimentacoesScreen
 import br.com.minhasfinancas.feature.PainelScreen
 import br.com.minhasfinancas.feature.PlanejamentoScreen
+import br.com.minhasfinancas.transactions.detail.TransactionDetailScreen
+import br.com.minhasfinancas.transactions.form.TransactionFormScreen
+import br.com.minhasfinancas.transactions.list.TransactionsListScreen
+import br.com.minhasfinancas.transactions.navigation.TransactionsRoutes
+import br.com.minhasfinancas.transactions.transfer.TransferDetailScreen
 
 @Composable
 fun AppNavHost(
@@ -94,7 +107,105 @@ fun AppNavHost(
                 popExitTransition = { fadeOut(animationSpec = tween(150)) },
             ) {
                 composable(AppDestination.PAINEL.route) { PainelScreen() }
-                composable(AppDestination.MOVIMENTACOES.route) { MovimentacoesScreen() }
+                composable(AppDestination.MOVIMENTACOES.route) {
+                    TransactionsListScreen(
+                        onNewTransaction = { navController.navigate(TransactionsRoutes.NEW) },
+                        onOpenTransaction = { id -> navController.navigate(TransactionsRoutes.detail(id)) },
+                        onOpenTransfer = { transferId -> navController.navigate(TransactionsRoutes.transferDetail(transferId)) },
+                    )
+                }
+                composable(TransactionsRoutes.NEW) {
+                    TransactionFormScreen(
+                        onDone = { navController.popBackStack() },
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+                composable(
+                    route = TransactionsRoutes.EDIT,
+                    arguments = listOf(navArgument("transactionId") { type = NavType.LongType }),
+                ) {
+                    TransactionFormScreen(
+                        onDone = { navController.popBackStack() },
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+                composable(
+                    route = TransactionsRoutes.DUPLICATE,
+                    arguments = listOf(navArgument("duplicateFromId") { type = NavType.LongType }),
+                ) {
+                    TransactionFormScreen(
+                        onDone = { navController.popBackStack() },
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+                composable(
+                    route = TransactionsRoutes.DETAIL,
+                    arguments = listOf(navArgument("transactionId") { type = NavType.LongType }),
+                ) {
+                    TransactionDetailScreen(
+                        onBack = { navController.popBackStack() },
+                        onEdit = { id -> navController.navigate(TransactionsRoutes.edit(id)) },
+                        onDuplicate = { id -> navController.navigate(TransactionsRoutes.duplicate(id)) },
+                    )
+                }
+                composable(
+                    route = TransactionsRoutes.TRANSFER_DETAIL,
+                    arguments = listOf(navArgument("transferId") { type = NavType.LongType }),
+                ) {
+                    TransferDetailScreen(
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+                composable(CardsRoutes.LIST) {
+                    CardsListScreen(
+                        onBack = { navController.popBackStack() },
+                        onNewCard = { navController.navigate(CardsRoutes.NEW) },
+                        onOpenCard = { cardId -> navController.navigate(CardsRoutes.detail(cardId)) },
+                    )
+                }
+                composable(CardsRoutes.NEW) {
+                    CardFormScreen(
+                        onDone = { navController.popBackStack() },
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+                composable(
+                    route = CardsRoutes.EDIT,
+                    arguments = listOf(navArgument("cardId") { type = NavType.LongType }),
+                ) {
+                    CardFormScreen(
+                        onDone = { navController.popBackStack() },
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+                composable(
+                    route = CardsRoutes.DETAIL,
+                    arguments = listOf(navArgument("cardId") { type = NavType.LongType }),
+                ) {
+                    CardDetailScreen(
+                        onBack = { navController.popBackStack() },
+                        onEditCard = { cardId -> navController.navigate(CardsRoutes.edit(cardId)) },
+                        onNewPurchase = { cardId -> navController.navigate(CardsRoutes.purchaseNew(cardId)) },
+                        onOpenInvoice = { invoiceId -> navController.navigate(CardsRoutes.invoiceDetail(invoiceId)) },
+                    )
+                }
+                composable(
+                    route = CardsRoutes.PURCHASE_NEW,
+                    arguments = listOf(navArgument("cardId") { type = NavType.LongType }),
+                ) {
+                    CardPurchaseFormScreen(
+                        onDone = { navController.popBackStack() },
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+                composable(
+                    route = CardsRoutes.INVOICE_DETAIL,
+                    arguments = listOf(navArgument("invoiceId") { type = NavType.LongType }),
+                ) {
+                    CardInvoiceDetailScreen(
+                        onBack = { navController.popBackStack() },
+                    )
+                }
                 composable(AccountsRoutes.LIST) {
                     AccountsListRoute(
                         onCreate = { navController.navigate(AccountsRoutes.NEW) },
@@ -140,6 +251,17 @@ fun AppNavHost(
                     TransferRoute(
                         onBack = { navController.popBackStack() },
                         onDone = { navController.popBackStack() },
+                    )
+                }
+                composable(CategoriesRoutes.LIST) {
+                    CategoriesListScreen(
+                        onCreate = { navController.navigate(CategoriesRoutes.NEW) },
+                    )
+                }
+                composable(CategoriesRoutes.NEW) {
+                    CategoryFormScreen(
+                        onDone = { navController.popBackStack() },
+                        onBack = { navController.popBackStack() },
                     )
                 }
                 composable(AppDestination.PLANEJAMENTO.route) { PlanejamentoScreen() }

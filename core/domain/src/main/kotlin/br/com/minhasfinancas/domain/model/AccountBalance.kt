@@ -24,6 +24,7 @@ data class AccountBalance(
                     LedgerEntryKind.EXPENSE -> expense += abs(entry.amountCents)
                     LedgerEntryKind.TRANSFER_IN -> transferIn += entry.amountCents
                     LedgerEntryKind.TRANSFER_OUT -> transferOut += abs(entry.amountCents)
+                    LedgerEntryKind.CARD_PAYMENT -> expense += abs(entry.amountCents)
                 }
             }
             return AccountBalance(

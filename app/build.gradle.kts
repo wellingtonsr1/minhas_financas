@@ -72,6 +72,9 @@ dependencies {
     implementation(project(":core:domain"))
     implementation(project(":core:data"))
     implementation(project(":feature:accounts"))
+    implementation(project(":feature:categories"))
+    implementation(project(":feature:transactions"))
+    implementation(project(":feature:cards"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

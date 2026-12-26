@@ -200,5 +200,6 @@ private fun historyKindLabel(kind: LedgerEntryKind): String = stringResource(
         LedgerEntryKind.EXPENSE -> R.string.history_kind_expense
         LedgerEntryKind.TRANSFER_IN -> R.string.history_kind_transfer_in
         LedgerEntryKind.TRANSFER_OUT -> R.string.history_kind_transfer_out
+        LedgerEntryKind.CARD_PAYMENT -> R.string.history_kind_expense
     },
 )
