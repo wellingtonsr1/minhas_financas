@@ -15,4 +15,10 @@ data class LedgerEntry(
     val description: String?,
     val transferId: Long?,
     val createdAt: Long,
+    val categoryId: Long? = null,
+    val settledDate: LocalDate? = null,
+    val notes: String? = null,
+    val status: TransactionStatus = TransactionStatus.SETTLED,
+    val updatedAt: Long? = null,
+    val cancelledAt: Long? = null,
 )

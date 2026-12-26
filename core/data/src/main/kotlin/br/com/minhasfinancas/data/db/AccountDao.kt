@@ -12,7 +12,7 @@ interface AccountDao {
     @Query(
         """
         SELECT a.*, a.initialBalanceCents + COALESCE(
-            (SELECT SUM(l.amountCents) FROM ledger_entries l WHERE l.accountId = a.id), 0
+            (SELECT SUM(l.amountCents) FROM ledger_entries l WHERE l.accountId = a.id AND l.status = 'SETTLED'), 0
         ) AS balanceCents
         FROM accounts a
         """,

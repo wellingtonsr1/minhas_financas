@@ -11,6 +11,10 @@ data class Transfer(
     val description: String?,
     val requestId: String,
     val createdAt: Long,
+    val status: TransactionStatus = TransactionStatus.SETTLED,
+    val notes: String? = null,
+    val updatedAt: Long? = null,
+    val cancelledAt: Long? = null,
 )
 
 data class TransferRequest(

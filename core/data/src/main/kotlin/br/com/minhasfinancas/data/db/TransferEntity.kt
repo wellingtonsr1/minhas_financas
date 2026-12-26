@@ -4,6 +4,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import br.com.minhasfinancas.domain.model.TransactionStatus
 import br.com.minhasfinancas.domain.model.Transfer
 import java.time.LocalDate
 
@@ -39,6 +40,10 @@ data class TransferEntity(
     val occurredOnEpochDay: Long,
     val description: String?,
     val createdAt: Long,
+    val status: String = TransactionStatus.SETTLED.code,
+    val notes: String? = null,
+    val updatedAt: Long? = null,
+    val cancelledAt: Long? = null,
 )
 
 fun TransferEntity.toDomain(): Transfer = Transfer(
@@ -50,4 +55,8 @@ fun TransferEntity.toDomain(): Transfer = Transfer(
     description = description,
     requestId = requestId,
     createdAt = createdAt,
+    status = TransactionStatus.fromCode(status),
+    notes = notes,
+    updatedAt = updatedAt,
+    cancelledAt = cancelledAt,
 )
