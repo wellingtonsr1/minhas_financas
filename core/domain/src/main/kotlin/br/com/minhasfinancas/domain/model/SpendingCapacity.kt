@@ -30,3 +30,21 @@ data class PurchaseImpact(
     val projectedEndAfterCents: Long,
     val exceedsAvailable: Boolean,
 )
+
+/**
+ * Impacto de uma compra no cartão.
+ * Só as parcelas cuja fatura vence no mês de referência alteram o disponível do mês.
+ */
+data class CardPurchaseImpact(
+    val totalAmountCents: Long,
+    val installmentsCount: Int,
+    val impactThisMonthCents: Long,
+    val futureInstallmentsCents: Long,
+    val availableBeforeCents: Long,
+    val availableAfterCents: Long,
+    val dailyLimitAfterCents: Long,
+    val lastDayLimitAfterCents: Long,
+    val projectedEndBeforeCents: Long,
+    val projectedEndAfterCents: Long,
+    val exceedsAvailable: Boolean,
+)

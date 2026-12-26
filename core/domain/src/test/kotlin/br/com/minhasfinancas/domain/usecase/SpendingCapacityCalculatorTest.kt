@@ -144,4 +144,87 @@ class SpendingCapacityCalculatorTest {
         assertEquals(0L, impact.lastDayLimitAfterCents)
         assertTrue(impact.exceedsAvailable)
     }
+
+    @Test
+    fun simulateCardPurchase_beforeClosingDueInCurrentMonth() {
+        val capacity = capacityOf(available = 500_000L, month = december, daysRemaining = 6)
+        val impact = SpendingCapacityCalculator.simulateCardPurchase(
+            capacity = capacity,
+            totalAmountCents = 30_000L,
+            installmentsCount = 1,
+            purchaseDate = LocalDate.of(2026, 12, 5),
+            closingDay = 10,
+            dueDay = 17,
+        )
+        assertEquals(30_000L, impact.impactThisMonthCents)
+        assertEquals(0L, impact.futureInstallmentsCents)
+        assertEquals(470_000L, impact.availableAfterCents)
+        assertFalse(impact.exceedsAvailable)
+    }
+
+    @Test
+    fun simulateCardPurchase_afterClosingCountsOnlyInFutureMonths() {
+        val capacity = capacityOf(available = 500_000L, month = december, daysRemaining = 6)
+        val impact = SpendingCapacityCalculator.simulateCardPurchase(
+            capacity = capacity,
+            totalAmountCents = 30_000L,
+            installmentsCount = 1,
+            purchaseDate = LocalDate.of(2026, 12, 26),
+            closingDay = 10,
+            dueDay = 17,
+        )
+        assertEquals(0L, impact.impactThisMonthCents)
+        assertEquals(30_000L, impact.futureInstallmentsCents)
+        assertEquals(500_000L, impact.availableAfterCents)
+    }
+
+    @Test
+    fun simulateCardPurchase_installmentsSplitByInvoiceDueDate() {
+        val capacity = capacityOf(available = 500_000L, month = december, daysRemaining = 6)
+        val impact = SpendingCapacityCalculator.simulateCardPurchase(
+            capacity = capacity,
+            totalAmountCents = 30_000L,
+            installmentsCount = 3,
+            purchaseDate = LocalDate.of(2026, 12, 5),
+            closingDay = 10,
+            dueDay = 17,
+        )
+        // Parcelas de 100,00: vencem em dez, jan e fev. Só dez entra no mês.
+        assertEquals(10_000L, impact.impactThisMonthCents)
+        assertEquals(20_000L, impact.futureInstallmentsCents)
+        assertEquals(490_000L, impact.availableAfterCents)
+        assertEquals(490_000L, impact.projectedEndAfterCents)
+    }
+
+    @Test
+    fun simulateCardPurchase_exceedingAvailable() {
+        val capacity = capacityOf(available = 10_000L, month = december, daysRemaining = 6)
+        val impact = SpendingCapacityCalculator.simulateCardPurchase(
+            capacity = capacity,
+            totalAmountCents = 30_000L,
+            installmentsCount = 1,
+            purchaseDate = LocalDate.of(2026, 12, 5),
+            closingDay = 10,
+            dueDay = 17,
+        )
+        assertEquals(-20_000L, impact.availableAfterCents)
+        assertEquals(0L, impact.dailyLimitAfterCents)
+        assertTrue(impact.exceedsAvailable)
+    }
+
+    private fun capacityOf(available: Long, month: YearMonth, daysRemaining: Int) = SpendingCapacity(
+        monthStartEpochDay = month.atDay(1).toEpochDay(),
+        monthEndEpochDay = month.atEndOfMonth().toEpochDay(),
+        referenceEpochDay = LocalDate.of(2026, 12, 26).toEpochDay(),
+        daysRemaining = daysRemaining,
+        activeAccountsBalanceCents = available,
+        monthlyReserveCents = 0L,
+        pendingIncomeCents = 0L,
+        pendingExpenseCents = 0L,
+        pendingInvoicesCents = 0L,
+        availableCents = available,
+        dailyLimitCents = 0L,
+        lastDayLimitCents = 0L,
+        projectedEndBalanceCents = available,
+    )
 }

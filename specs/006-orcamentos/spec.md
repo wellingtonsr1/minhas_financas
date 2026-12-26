@@ -81,3 +81,7 @@ Regras:
 - `projectedEndBalanceCents = saldo das contas ativas + receitas PENDING do mês - despesas PENDING do mês - faturas em aberto com vencimento no mês`.
 - Fatura em aberto: status diferente de `PAID`; saldo devedor = parcelas `ACTIVE` - `paidCents`.
 - Efetivar lançamento `PENDING` muda o status para `SETTLED` e o saldo passa a considerar o valor.
+- Simulação de compra à vista: desconta o valor do disponível, do limite diário e da sobra prevista.
+- Simulação de compra no cartão: escolhe cartão ativo e número de parcelas; as parcelas são divididas como no registro real. Só as parcelas cuja fatura vence no mês de referência entram no disponível, no limite diário e na sobra prevista; as demais aparecem como "parcelas futuras".
+- A reserva mensal é definida por mês (`monthly_reserves`, chave `yearMonth`); a reserva de um mês não altera outro.
+- O mês de referência acompanha o dia do aparelho: a tela recalcula na virada do dia, sem precisar reabrir.

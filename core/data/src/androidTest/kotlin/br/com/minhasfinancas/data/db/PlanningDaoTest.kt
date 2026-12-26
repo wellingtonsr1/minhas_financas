@@ -202,12 +202,15 @@ class PlanningDaoTest {
     }
 
     @Test
-    fun reservaMensalSalvaEConsulta() = runTest {
-        assertEquals(null, dao.observeMonthlyReserve().first())
-        dao.upsertSettings(PlanningSettingsEntity(monthlyReserveCents = 0L))
-        assertEquals(0L, dao.observeMonthlyReserve().first())
-        dao.upsertSettings(PlanningSettingsEntity(monthlyReserveCents = 150_000L))
-        assertEquals(150_000L, dao.observeMonthlyReserve().first())
-        assertEquals(150_000L, dao.getMonthlyReserve())
+    fun reservaMensalESeparadaPorMes() = runTest {
+        assertEquals(null, dao.observeMonthlyReserve("2026-12").first())
+        dao.upsertMonthlyReserve(MonthlyReserveEntity(yearMonth = "2026-12", reserveCents = 150_000L))
+        assertEquals(150_000L, dao.observeMonthlyReserve("2026-12").first())
+        assertEquals(150_000L, dao.getMonthlyReserve("2026-12"))
+        assertEquals(null, dao.observeMonthlyReserve("2027-01").first())
+        dao.upsertMonthlyReserve(MonthlyReserveEntity(yearMonth = "2026-12", reserveCents = 50_000L))
+        dao.upsertMonthlyReserve(MonthlyReserveEntity(yearMonth = "2027-01", reserveCents = 20_000L))
+        assertEquals(50_000L, dao.observeMonthlyReserve("2026-12").first())
+        assertEquals(20_000L, dao.observeMonthlyReserve("2027-01").first())
     }
 }

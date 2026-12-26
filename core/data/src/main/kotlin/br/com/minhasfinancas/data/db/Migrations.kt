@@ -216,6 +216,29 @@ val MIGRATION_5_6 = object : Migration(5, 6) {
     }
 }
 
+val MIGRATION_7_8 = object : Migration(7, 8) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `monthly_reserves` (
+                `yearMonth` TEXT NOT NULL,
+                `reserveCents` INTEGER NOT NULL,
+                PRIMARY KEY(`yearMonth`)
+            )
+            """.trimIndent(),
+        )
+        // Preserva a reserva única da v7 como reserva do mês corrente.
+        val currentYearMonth = java.time.YearMonth.now().toString()
+        db.execSQL(
+            """
+            INSERT OR REPLACE INTO `monthly_reserves` (`yearMonth`, `reserveCents`)
+            SELECT ?, `monthlyReserveCents` FROM `planning_settings` WHERE `id` = 1
+            """.trimIndent(),
+            arrayOf(currentYearMonth),
+        )
+    }
+}
+
 val MIGRATION_6_7 = object : Migration(6, 7) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(

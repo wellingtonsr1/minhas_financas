@@ -1,5 +1,6 @@
 package br.com.minhasfinancas.domain.usecase
 
+import br.com.minhasfinancas.domain.model.CardPurchaseImpact
 import br.com.minhasfinancas.domain.model.PurchaseImpact
 import br.com.minhasfinancas.domain.model.SpendingCapacity
 import java.time.LocalDate
@@ -72,6 +73,56 @@ object SpendingCapacityCalculator {
             lastDayLimitAfterCents = lastAfter,
             projectedEndBeforeCents = capacity.projectedEndBalanceCents,
             projectedEndAfterCents = capacity.projectedEndBalanceCents - amountCents,
+            exceedsAvailable = availableAfter < 0L,
+        )
+    }
+
+    /**
+     * Simula uma compra no cartão. As parcelas são divididas como no registro real e
+     * cada uma entra pela data de vencimento da fatura. Só as parcelas que vencem
+     * dentro do mês de referência da capacidade alteram o disponível do mês.
+     */
+    fun simulateCardPurchase(
+        capacity: SpendingCapacity,
+        totalAmountCents: Long,
+        installmentsCount: Int,
+        purchaseDate: LocalDate,
+        closingDay: Int,
+        dueDay: Int,
+    ): CardPurchaseImpact {
+        require(totalAmountCents >= 0L) { "O valor deve ser maior ou igual a zero." }
+        require(installmentsCount >= 1) { "A quantidade de parcelas deve ser pelo menos 1." }
+
+        val parts = if (totalAmountCents == 0L) {
+            emptyList()
+        } else {
+            CardInstallmentCalculator.split(totalAmountCents, installmentsCount)
+        }
+        val firstInvoiceMonth = CardInvoiceCycle.invoiceYearMonth(purchaseDate, closingDay)
+        var impactThisMonth = 0L
+        parts.forEachIndexed { index, part ->
+            val invoiceMonth = firstInvoiceMonth.plusMonths(index.toLong())
+            val dueEpochDay = CardInvoiceCycle
+                .dueDateFor(invoiceMonth, closingDay, dueDay)
+                .toEpochDay()
+            if (dueEpochDay in capacity.monthStartEpochDay..capacity.monthEndEpochDay) {
+                impactThisMonth += part
+            }
+        }
+        val futureCents = totalAmountCents - impactThisMonth
+        val availableAfter = capacity.availableCents - impactThisMonth
+        val (dailyAfter, lastAfter) = splitDaily(availableAfter, capacity.daysRemaining)
+        return CardPurchaseImpact(
+            totalAmountCents = totalAmountCents,
+            installmentsCount = installmentsCount,
+            impactThisMonthCents = impactThisMonth,
+            futureInstallmentsCents = futureCents,
+            availableBeforeCents = capacity.availableCents,
+            availableAfterCents = availableAfter,
+            dailyLimitAfterCents = dailyAfter,
+            lastDayLimitAfterCents = lastAfter,
+            projectedEndBeforeCents = capacity.projectedEndBalanceCents,
+            projectedEndAfterCents = capacity.projectedEndBalanceCents - impactThisMonth,
             exceedsAvailable = availableAfter < 0L,
         )
     }

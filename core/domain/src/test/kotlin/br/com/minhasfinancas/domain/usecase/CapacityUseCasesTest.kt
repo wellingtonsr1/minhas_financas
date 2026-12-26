@@ -10,20 +10,28 @@ import br.com.minhasfinancas.domain.repository.TransactionDraft
 import br.com.minhasfinancas.domain.repository.TransactionFilter
 import br.com.minhasfinancas.domain.repository.TransactionRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.YearMonth
 
 class CapacityUseCasesTest {
 
     private var savedReserve: Long? = null
+    private var savedYearMonth: YearMonth? = null
+    private var capacityRequestedFor: LocalDate? = null
 
     private val fakePlanningRepo = object : PlanningRepository {
-        override fun observeMonthlyReserve(): Flow<Long> = flowOf(100_000L)
-        override suspend fun setMonthlyReserve(monthlyReserveCents: Long) {
+        override fun observeMonthlyReserve(yearMonth: YearMonth): Flow<Long> = flowOf(100_000L)
+        override suspend fun setMonthlyReserve(yearMonth: YearMonth, monthlyReserveCents: Long) {
+            savedYearMonth = yearMonth
             savedReserve = monthlyReserveCents
         }
         override fun observeSpendingCapacity(today: LocalDate): Flow<SpendingCapacity> = flowOf(
@@ -42,7 +50,7 @@ class CapacityUseCasesTest {
                 lastDayLimitCents = 4_800L,
                 projectedEndBalanceCents = 100_000L,
             ),
-        )
+        ).also { capacityRequestedFor = today }
     }
 
     private var settledId: Long? = null
@@ -119,14 +127,21 @@ class CapacityUseCasesTest {
     }
 
     @Test
-    fun getSpendingCapacity_returnsRepositoryCapacity() = runBlocking {
+    fun getSpendingCapacity_returnsRepositoryCapacityForCurrentDate() = runBlocking {
         val useCase = GetSpendingCapacity(fakePlanningRepo)
-        val capacity = useCase(LocalDate.of(2026, 12, 10)).let { flow ->
-            var value: SpendingCapacity? = null
-            flow.collect { value = it }
-            value
-        }
-        assertEquals(100_000L, capacity?.availableCents)
-        assertEquals(4_761L, capacity?.dailyLimitCents)
+        val clock = Clock.fixed(Instant.parse("2026-12-10T12:00:00Z"), ZoneOffset.UTC)
+        val capacity = useCase(clock).first()
+        assertEquals(100_000L, capacity.availableCents)
+        assertEquals(4_761L, capacity.dailyLimitCents)
+        assertEquals(LocalDate.of(2026, 12, 10), capacityRequestedFor)
+    }
+
+    @Test
+    fun setMonthlyReserve_forwardsYearMonth() = runBlocking {
+        val useCase = SetMonthlyReserve(fakePlanningRepo)
+        val result = useCase(25_000L, YearMonth.of(2027, 1))
+        assertTrue(result.isSuccess)
+        assertEquals(25_000L, savedReserve)
+        assertEquals(YearMonth.of(2027, 1), savedYearMonth)
     }
 }

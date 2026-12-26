@@ -8,6 +8,9 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
 
+/**
+ * Tabela legada (v7). Mantida para preservar dados; não é mais usada.
+ */
 @Entity(tableName = "planning_settings")
 data class PlanningSettingsEntity(
     @PrimaryKey val id: Int = SINGLETON_ID,
@@ -18,6 +21,12 @@ data class PlanningSettingsEntity(
     }
 }
 
+@Entity(tableName = "monthly_reserves")
+data class MonthlyReserveEntity(
+    @PrimaryKey val yearMonth: String,
+    val reserveCents: Long,
+)
+
 data class PendingTotalsRow(
     val pendingIncomeCents: Long,
     val pendingExpenseCents: Long,
@@ -26,14 +35,14 @@ data class PendingTotalsRow(
 @Dao
 interface PlanningDao {
 
-    @Query("SELECT monthlyReserveCents FROM planning_settings WHERE id = 1")
-    fun observeMonthlyReserve(): Flow<Long?>
+    @Query("SELECT reserveCents FROM monthly_reserves WHERE yearMonth = :yearMonth")
+    fun observeMonthlyReserve(yearMonth: String): Flow<Long?>
 
-    @Query("SELECT monthlyReserveCents FROM planning_settings WHERE id = 1")
-    suspend fun getMonthlyReserve(): Long?
+    @Query("SELECT reserveCents FROM monthly_reserves WHERE yearMonth = :yearMonth")
+    suspend fun getMonthlyReserve(yearMonth: String): Long?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun upsertSettings(entity: PlanningSettingsEntity)
+    suspend fun upsertMonthlyReserve(entity: MonthlyReserveEntity)
 
     /**
      * Saldo das contas ativas, considerando apenas lançamentos SETTLED.

@@ -1,5 +1,6 @@
 package br.com.minhasfinancas.budgets.capacity
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +18,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -39,10 +41,18 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.com.minhasfinancas.budgets.list.formatCurrency
+import br.com.minhasfinancas.domain.model.CardPurchaseImpact
+import br.com.minhasfinancas.domain.model.CreditCard
 import br.com.minhasfinancas.domain.model.PurchaseImpact
 import br.com.minhasfinancas.domain.model.SpendingCapacity
 import br.com.minhasfinancas.domain.usecase.SpendingCapacityCalculator
 import br.com.minhasfinancas.ui.theme.Dimens
+import java.text.DateFormatSymbols
+import java.time.LocalDate
+import java.time.YearMonth
+import java.util.Locale
+
+private enum class SimulationMode { CASH, CARD }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -53,6 +63,7 @@ fun SpendingCapacityScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var showReserveDialog by remember { mutableStateOf(false) }
+    val month = state.capacity?.let { YearMonth.from(LocalDate.ofEpochDay(it.monthStartEpochDay)) }
 
     LaunchedEffect(state.reserveSaved) {
         if (state.reserveSaved) {
@@ -61,11 +72,12 @@ fun SpendingCapacityScreen(
         }
     }
 
-    if (showReserveDialog) {
+    if (showReserveDialog && month != null) {
         ReserveDialog(
+            month = month,
             currentReserveCents = state.capacity?.monthlyReserveCents ?: 0L,
             onDismiss = { showReserveDialog = false },
-            onConfirm = viewModel::saveReserve,
+            onConfirm = { text -> viewModel.saveReserve(text, month) },
         )
     }
 
@@ -106,7 +118,7 @@ fun SpendingCapacityScreen(
                 ) {
                     CapacitySummaryCard(capacity)
                     ProjectionCard(capacity, onEditReserve = { showReserveDialog = true })
-                    PurchaseSimulationCard(capacity)
+                    PurchaseSimulationCard(capacity, state.cards)
                     state.errorMessage?.let { error ->
                         Text(error, color = MaterialTheme.colorScheme.error)
                     }
@@ -150,6 +162,7 @@ private fun CapacitySummaryCard(capacity: SpendingCapacity) {
 
 @Composable
 private fun ProjectionCard(capacity: SpendingCapacity, onEditReserve: () -> Unit) {
+    val month = YearMonth.from(LocalDate.ofEpochDay(capacity.monthStartEpochDay))
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(Dimens.SpaceMd),
@@ -157,7 +170,7 @@ private fun ProjectionCard(capacity: SpendingCapacity, onEditReserve: () -> Unit
         ) {
             Text("Projeção do mês", style = MaterialTheme.typography.titleMedium)
             ProjectionRow("Saldo das contas ativas", capacity.activeAccountsBalanceCents)
-            ProjectionRow("Reserva mensal", -capacity.monthlyReserveCents)
+            ProjectionRow("Reserva mensal (${monthLabel(month)})", -capacity.monthlyReserveCents)
             ProjectionRow("Receitas previstas", capacity.pendingIncomeCents)
             ProjectionRow("Despesas previstas", -capacity.pendingExpenseCents)
             ProjectionRow("Faturas pendentes no mês", -capacity.pendingInvoicesCents)
@@ -167,7 +180,7 @@ private fun ProjectionCard(capacity: SpendingCapacity, onEditReserve: () -> Unit
                 highlight = true,
             )
             TextButton(onClick = onEditReserve) {
-                Text("Editar reserva mensal")
+                Text("Editar reserva de ${monthLabel(month)}")
             }
         }
     }
@@ -194,9 +207,13 @@ private fun ProjectionRow(label: String, valueCents: Long, highlight: Boolean = 
 }
 
 @Composable
-private fun PurchaseSimulationCard(capacity: SpendingCapacity) {
+private fun PurchaseSimulationCard(capacity: SpendingCapacity, cards: List<CreditCard>) {
+    var mode by remember { mutableStateOf(SimulationMode.CASH) }
     var amountText by remember { mutableStateOf("") }
-    var impact by remember { mutableStateOf<PurchaseImpact?>(null) }
+    var installmentsText by remember { mutableStateOf("1") }
+    var selectedCardId by remember(cards) { mutableStateOf(cards.firstOrNull()?.id) }
+    var cashImpact by remember { mutableStateOf<PurchaseImpact?>(null) }
+    var cardImpact by remember { mutableStateOf<CardPurchaseImpact?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
 
     Card(modifier = Modifier.fillMaxWidth()) {
@@ -205,16 +222,82 @@ private fun PurchaseSimulationCard(capacity: SpendingCapacity) {
             verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSm),
         ) {
             Text("Simular compra", style = MaterialTheme.typography.titleMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSm)) {
+                FilterChip(
+                    selected = mode == SimulationMode.CASH,
+                    onClick = {
+                        mode = SimulationMode.CASH
+                        cashImpact = null
+                        cardImpact = null
+                        error = null
+                    },
+                    label = { Text("À vista") },
+                )
+                FilterChip(
+                    selected = mode == SimulationMode.CARD,
+                    onClick = {
+                        mode = SimulationMode.CARD
+                        cashImpact = null
+                        cardImpact = null
+                        error = null
+                    },
+                    label = { Text("Cartão") },
+                )
+            }
             Text(
-                "Despesa à vista, paga hoje de uma conta ativa.",
+                text = if (mode == SimulationMode.CASH) {
+                    "Despesa à vista, paga hoje de uma conta ativa."
+                } else {
+                    "Compra no cartão. Entra no disponível do mês pelas parcelas cuja fatura vence neste mês."
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+
+            if (mode == SimulationMode.CARD) {
+                if (cards.isEmpty()) {
+                    Text(
+                        "Nenhum cartão ativo cadastrado.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSm),
+                    ) {
+                        cards.forEach { card ->
+                            FilterChip(
+                                selected = selectedCardId == card.id,
+                                onClick = { selectedCardId = card.id },
+                                label = { Text(card.name) },
+                            )
+                        }
+                    }
+                    OutlinedTextField(
+                        value = installmentsText,
+                        onValueChange = {
+                            installmentsText = it
+                            cashImpact = null
+                            cardImpact = null
+                            error = null
+                        },
+                        label = { Text("Parcelas") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+
             OutlinedTextField(
                 value = amountText,
                 onValueChange = {
                     amountText = it
-                    impact = null
+                    cashImpact = null
+                    cardImpact = null
                     error = null
                 },
                 label = { Text("Valor (R$)") },
@@ -225,19 +308,55 @@ private fun PurchaseSimulationCard(capacity: SpendingCapacity) {
             Button(
                 onClick = {
                     val cents = parseCents(amountText)
+                    error = null
+                    cashImpact = null
+                    cardImpact = null
                     if (cents == null || cents < 0L) {
                         error = "Informe um valor válido."
-                        impact = null
+                        return@Button
+                    }
+                    if (mode == SimulationMode.CASH) {
+                        cashImpact = SpendingCapacityCalculator.simulatePurchase(capacity, cents)
                     } else {
-                        impact = SpendingCapacityCalculator.simulatePurchase(capacity, cents)
+                        val card = cards.firstOrNull { it.id == selectedCardId }
+                        val installments = installmentsText.trim().toIntOrNull()
+                        when {
+                            card == null -> error = "Selecione um cartão."
+                            installments == null || installments < 1 -> error = "Informe as parcelas (1 ou mais)."
+                            else -> {
+                                cardImpact = SpendingCapacityCalculator.simulateCardPurchase(
+                                    capacity = capacity,
+                                    totalAmountCents = cents,
+                                    installmentsCount = installments,
+                                    purchaseDate = LocalDate.ofEpochDay(capacity.referenceEpochDay),
+                                    closingDay = card.closingDay,
+                                    dueDay = card.dueDay,
+                                )
+                            }
+                        }
                     }
                 },
+                enabled = mode == SimulationMode.CASH || cards.isNotEmpty(),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text("Simular")
             }
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            impact?.let { result ->
+            cashImpact?.let { result ->
+                ProjectionRow("Disponível depois", result.availableAfterCents, highlight = true)
+                ProjectionRow("Limite diário depois", result.dailyLimitAfterCents)
+                ProjectionRow("Sobra prevista depois", result.projectedEndAfterCents)
+                if (result.exceedsAvailable) {
+                    Text(
+                        "A compra excede o disponível do mês.",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
+            cardImpact?.let { result ->
+                ProjectionRow("Parcelas que vencem neste mês", result.impactThisMonthCents, highlight = true)
+                ProjectionRow("Parcelas futuras", result.futureInstallmentsCents)
                 ProjectionRow("Disponível depois", result.availableAfterCents, highlight = true)
                 ProjectionRow("Limite diário depois", result.dailyLimitAfterCents)
                 ProjectionRow("Sobra prevista depois", result.projectedEndAfterCents)
@@ -255,22 +374,23 @@ private fun PurchaseSimulationCard(capacity: SpendingCapacity) {
 
 @Composable
 private fun ReserveDialog(
+    month: YearMonth,
     currentReserveCents: Long,
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit,
 ) {
-    var text by remember {
+    var text by remember(month) {
         mutableStateOf(
             if (currentReserveCents == 0L) "" else (currentReserveCents / 100.0).toString().replace('.', ','),
         )
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Reserva mensal") },
+        title = { Text("Reserva de ${monthLabel(month)}") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSm)) {
                 Text(
-                    "Valor que fica reservado e não entra no disponível para gastar.",
+                    "Valor reservado neste mês. Não entra no disponível para gastar.",
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 OutlinedTextField(
@@ -300,4 +420,9 @@ private fun parseCents(input: String): Long? {
     val normalized = input.trim().replace(".", "").replace(",", ".")
     val value = normalized.toBigDecimalOrNull() ?: return null
     return value.movePointRight(2).toLong()
+}
+
+private fun monthLabel(month: YearMonth): String {
+    val monthName = DateFormatSymbols(Locale("pt", "BR")).months[month.monthValue - 1]
+    return "$monthName/${month.year}"
 }

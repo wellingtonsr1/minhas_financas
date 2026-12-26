@@ -18,8 +18,9 @@ import androidx.room.RoomDatabase
         BudgetEntity::class,
         BudgetCategoryLimitEntity::class,
         PlanningSettingsEntity::class,
+        MonthlyReserveEntity::class,
     ],
-    version = 7,
+    version = 8,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -35,6 +36,6 @@ abstract class AppDatabase : RoomDatabase() {
 
     companion object {
         const val NAME = "minhas_financas.db"
-        const val VERSION = 7
+        const val VERSION = 8
     }
 }
