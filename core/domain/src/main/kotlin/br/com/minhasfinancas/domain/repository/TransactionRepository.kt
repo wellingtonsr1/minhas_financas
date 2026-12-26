@@ -43,6 +43,7 @@ interface TransactionRepository {
     suspend fun createTransaction(draft: TransactionDraft): Long
     suspend fun updateTransaction(id: Long, draft: TransactionDraft)
     suspend fun cancelTransaction(id: Long)
+    suspend fun settleTransaction(id: Long, settledDate: LocalDate)
 
     fun observeTransferById(transferId: Long): Flow<Transfer?>
     suspend fun updateTransfer(

@@ -10,6 +10,7 @@ import br.com.minhasfinancas.domain.repository.AccountRepository
 import br.com.minhasfinancas.domain.repository.CategoryRepository
 import br.com.minhasfinancas.domain.usecase.CancelTransaction
 import br.com.minhasfinancas.domain.usecase.GetTransactionDetail
+import br.com.minhasfinancas.domain.usecase.SettleTransaction
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -34,6 +35,7 @@ class TransactionDetailViewModel @Inject constructor(
     accountRepository: AccountRepository,
     categoryRepository: CategoryRepository,
     private val cancelTransaction: CancelTransaction,
+    private val settleTransaction: SettleTransaction,
 ) : ViewModel() {
 
     private val transactionId: Long = savedStateHandle.get<Long>("transactionId") ?: 0L
@@ -63,6 +65,15 @@ class TransactionDetailViewModel @Inject constructor(
             cancelTransaction(transactionId).fold(
                 onSuccess = { actionState.value = true to null },
                 onFailure = { e -> actionState.value = false to (e.message ?: "Erro ao cancelar.") },
+            )
+        }
+    }
+
+    fun settle() {
+        viewModelScope.launch {
+            settleTransaction(transactionId).fold(
+                onSuccess = { actionState.value = false to null },
+                onFailure = { e -> actionState.value = false to (e.message ?: "Erro ao efetivar.") },
             )
         }
     }

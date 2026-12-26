@@ -80,6 +80,9 @@ interface TransactionDao {
     @Query("UPDATE ledger_entries SET status = 'CANCELLED', cancelledAt = :cancelledAt, updatedAt = :cancelledAt WHERE id = :id")
     suspend fun cancelEntry(id: Long, cancelledAt: Long)
 
+    @Query("UPDATE ledger_entries SET status = 'SETTLED', settledOnEpochDay = :settledOnEpochDay, updatedAt = :updatedAt WHERE id = :id AND status = 'PENDING'")
+    suspend fun settleEntry(id: Long, settledOnEpochDay: Long, updatedAt: Long)
+
     @Query("SELECT * FROM transfers WHERE id = :transferId")
     fun observeTransferById(transferId: Long): Flow<TransferEntity?>
 

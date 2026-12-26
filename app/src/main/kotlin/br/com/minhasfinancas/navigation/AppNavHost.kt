@@ -40,7 +40,12 @@ import br.com.minhasfinancas.categories.list.CategoriesListScreen
 import br.com.minhasfinancas.categories.navigation.CategoriesRoutes
 import br.com.minhasfinancas.feature.MaisScreen
 import br.com.minhasfinancas.feature.PainelScreen
-import br.com.minhasfinancas.feature.PlanejamentoScreen
+import br.com.minhasfinancas.budgets.capacity.SpendingCapacityScreen
+import br.com.minhasfinancas.budgets.comparison.BudgetComparisonScreen
+import br.com.minhasfinancas.budgets.detail.BudgetDetailScreen
+import br.com.minhasfinancas.budgets.form.BudgetFormScreen
+import br.com.minhasfinancas.budgets.list.BudgetsListScreen
+import br.com.minhasfinancas.budgets.navigation.BudgetsRoutes
 import br.com.minhasfinancas.transactions.detail.TransactionDetailScreen
 import br.com.minhasfinancas.transactions.form.TransactionFormScreen
 import br.com.minhasfinancas.transactions.list.TransactionsListScreen
@@ -264,7 +269,44 @@ fun AppNavHost(
                         onBack = { navController.popBackStack() },
                     )
                 }
-                composable(AppDestination.PLANEJAMENTO.route) { PlanejamentoScreen() }
+                composable(AppDestination.PLANEJAMENTO.route) {
+                    BudgetsListScreen(
+                        onNewBudget = { navController.navigate(BudgetsRoutes.NEW) },
+                        onOpenBudget = { id -> navController.navigate(BudgetsRoutes.detail(id)) },
+                        onOpenComparison = { navController.navigate(BudgetsRoutes.COMPARISON) },
+                        onOpenCapacity = { navController.navigate(BudgetsRoutes.CAPACITY) },
+                    )
+                }
+                composable(BudgetsRoutes.NEW) {
+                    BudgetFormScreen(
+                        onDone = { navController.popBackStack() },
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+                composable(
+                    route = "budgets/edit/{budgetId}",
+                    arguments = listOf(navArgument("budgetId") { type = NavType.LongType }),
+                ) {
+                    BudgetFormScreen(
+                        onDone = { navController.popBackStack() },
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+                composable(
+                    route = "budgets/detail/{budgetId}",
+                    arguments = listOf(navArgument("budgetId") { type = NavType.LongType }),
+                ) {
+                    BudgetDetailScreen(
+                        onBack = { navController.popBackStack() },
+                        onDuplicate = { newId -> navController.navigate(BudgetsRoutes.detail(newId)) },
+                    )
+                }
+                composable(BudgetsRoutes.COMPARISON) {
+                    BudgetComparisonScreen(onBack = { navController.popBackStack() })
+                }
+                composable(BudgetsRoutes.CAPACITY) {
+                    SpendingCapacityScreen(onBack = { navController.popBackStack() })
+                }
                 composable(AppDestination.MAIS.route) { MaisScreen() }
             }
         }

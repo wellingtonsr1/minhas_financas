@@ -9,6 +9,7 @@ import br.com.minhasfinancas.domain.model.Category
 import br.com.minhasfinancas.domain.model.CategoryStatus
 import br.com.minhasfinancas.domain.model.CategoryType
 import br.com.minhasfinancas.domain.model.LedgerEntryKind
+import br.com.minhasfinancas.domain.model.TransactionStatus
 import br.com.minhasfinancas.domain.repository.AccountRepository
 import br.com.minhasfinancas.domain.repository.CategoryRepository
 import br.com.minhasfinancas.domain.repository.TransactionDraft
@@ -36,6 +37,7 @@ data class TransactionFormUiState(
     val selectedCategoryId: Long? = null,
     val date: LocalDate = LocalDate.now(),
     val notes: String = "",
+    val isPending: Boolean = false,
     val accounts: List<Account> = emptyList(),
     val categories: List<Category> = emptyList(),
     val errorMessage: String? = null,
@@ -60,6 +62,7 @@ class TransactionFormViewModel @Inject constructor(
     private var originalAmountCents: Long? = null
     private var originalAccountId: Long? = null
     private var originalKind: LedgerEntryKind? = null
+    private var originalStatus: TransactionStatus? = null
 
     private val formState = MutableStateFlow(TransactionFormUiState(isEditing = transactionId != null))
 
@@ -84,6 +87,7 @@ class TransactionFormViewModel @Inject constructor(
     )
 
     init {
+        viewModelScope.launch { runCatching { categoryRepository.seedDefaultsIfEmpty() } }
         val sourceId = transactionId ?: duplicateFromId
         if (sourceId != null) {
             viewModelScope.launch {
@@ -93,6 +97,7 @@ class TransactionFormViewModel @Inject constructor(
                         originalAmountCents = positiveCents
                         originalAccountId = entry.accountId
                         originalKind = entry.kind
+                        originalStatus = entry.status
                     }
                     formState.update {
                         it.copy(
@@ -103,6 +108,7 @@ class TransactionFormViewModel @Inject constructor(
                             selectedCategoryId = entry.categoryId,
                             date = if (transactionId != null) entry.date else LocalDate.now(),
                             notes = entry.notes.orEmpty(),
+                            isPending = entry.status == TransactionStatus.PENDING,
                         )
                     }
                 }
@@ -134,6 +140,10 @@ class TransactionFormViewModel @Inject constructor(
         formState.update { it.copy(notes = value, errorMessage = null) }
     }
 
+    fun setPending(value: Boolean) {
+        formState.update { it.copy(isPending = value, errorMessage = null) }
+    }
+
     fun dismissConfirmation() {
         formState.update { it.copy(needsFinancialConfirmation = false) }
     }
@@ -156,10 +166,12 @@ class TransactionFormViewModel @Inject constructor(
             return
         }
 
+        val newStatus = if (current.isPending) TransactionStatus.PENDING else TransactionStatus.SETTLED
         if (transactionId != null && !confirmed) {
             val hasFinancialImpact = cents != originalAmountCents ||
                 accountId != originalAccountId ||
-                current.kind != originalKind
+                current.kind != originalKind ||
+                newStatus != originalStatus
             if (hasFinancialImpact) {
                 formState.update { it.copy(needsFinancialConfirmation = true) }
                 return
@@ -174,6 +186,7 @@ class TransactionFormViewModel @Inject constructor(
             categoryId = categoryId,
             date = current.date,
             notes = current.notes,
+            status = newStatus,
         )
 
         viewModelScope.launch {

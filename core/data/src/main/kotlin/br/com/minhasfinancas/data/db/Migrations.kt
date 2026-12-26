@@ -176,6 +176,60 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
     }
 }
 
+val MIGRATION_5_6 = object : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `budgets` (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                `name` TEXT NOT NULL,
+                `periodType` TEXT NOT NULL,
+                `startEpochDay` INTEGER NOT NULL,
+                `endEpochDay` INTEGER NOT NULL,
+                `totalLimitCents` INTEGER NOT NULL,
+                `notes` TEXT,
+                `status` TEXT NOT NULL,
+                `createdAt` INTEGER NOT NULL,
+                `archivedAt` INTEGER
+            )
+            """.trimIndent(),
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_budgets_status` ON `budgets` (`status`)")
+
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `budget_category_limits` (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                `budgetId` INTEGER NOT NULL,
+                `categoryId` INTEGER NOT NULL,
+                `limitCents` INTEGER NOT NULL,
+                FOREIGN KEY(`budgetId`) REFERENCES `budgets`(`id`)
+                    ON UPDATE NO ACTION ON DELETE CASCADE,
+                FOREIGN KEY(`categoryId`) REFERENCES `categories`(`id`)
+                    ON UPDATE NO ACTION ON DELETE RESTRICT
+            )
+            """.trimIndent(),
+        )
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_budget_category_limits_budget_category` ON `budget_category_limits` (`budgetId`, `categoryId`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_budget_category_limits_budgetId` ON `budget_category_limits` (`budgetId`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_budget_category_limits_categoryId` ON `budget_category_limits` (`categoryId`)")
+    }
+}
+
+val MIGRATION_6_7 = object : Migration(6, 7) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `planning_settings` (
+                `id` INTEGER NOT NULL,
+                `monthlyReserveCents` INTEGER NOT NULL,
+                PRIMARY KEY(`id`)
+            )
+            """.trimIndent(),
+        )
+    }
+}
+
 val MIGRATION_4_5 = object : Migration(4, 5) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(

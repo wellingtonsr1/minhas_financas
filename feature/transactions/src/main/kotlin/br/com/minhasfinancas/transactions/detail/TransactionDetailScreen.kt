@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
@@ -100,6 +102,7 @@ fun TransactionDetailScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .verticalScroll(rememberScrollState())
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -120,7 +123,15 @@ fun TransactionDetailScreen(
                     Text("Conta: ${state.account?.name ?: "—"}")
                     Text("Categoria: ${state.category?.name ?: "—"}")
                     Text("Data: ${entry.date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))}")
-                    Text("Status: ${if (entry.status == TransactionStatus.CANCELLED) "Cancelado" else "Realizado"}")
+                    Text(
+                        "Status: ${
+                            when (entry.status) {
+                                TransactionStatus.CANCELLED -> "Cancelado"
+                                TransactionStatus.PENDING -> "Previsto"
+                                TransactionStatus.SETTLED -> "Realizado"
+                            }
+                        }",
+                    )
                     if (!entry.notes.isNullOrBlank()) {
                         Text("Observações: ${entry.notes}")
                     }
@@ -134,6 +145,14 @@ fun TransactionDetailScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             if (entry.status != TransactionStatus.CANCELLED) {
+                if (entry.status == TransactionStatus.PENDING) {
+                    Button(
+                        onClick = { viewModel.settle() },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text("Efetivar lançamento")
+                    }
+                }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),

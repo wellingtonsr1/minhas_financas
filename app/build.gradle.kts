@@ -75,6 +75,7 @@ dependencies {
     implementation(project(":feature:categories"))
     implementation(project(":feature:transactions"))
     implementation(project(":feature:cards"))
+    implementation(project(":feature:budgets"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

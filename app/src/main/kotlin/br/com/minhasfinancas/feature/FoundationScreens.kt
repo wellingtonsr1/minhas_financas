@@ -42,14 +42,6 @@ fun ContasScreen() {
 }
 
 @Composable
-fun PlanejamentoScreen() {
-    FoundationScreen(
-        title = stringResource(R.string.nav_planejamento),
-        message = stringResource(R.string.planejamento_description),
-    )
-}
-
-@Composable
 fun MaisScreen() {
     ScreenScaffold(title = stringResource(R.string.nav_mais)) {
         Column(

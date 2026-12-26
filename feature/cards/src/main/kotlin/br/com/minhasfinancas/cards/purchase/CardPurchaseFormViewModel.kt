@@ -42,6 +42,10 @@ class CardPurchaseFormViewModel @Inject constructor(
     private val cardId: Long = savedStateHandle.get<Long>("cardId") ?: 0L
     private val formState = MutableStateFlow(CardPurchaseFormUiState())
 
+    init {
+        viewModelScope.launch { runCatching { categoryRepository.seedDefaultsIfEmpty() } }
+    }
+
     val uiState: StateFlow<CardPurchaseFormUiState> = combine(
         formState,
         categoryRepository.observeAll(type = CategoryType.EXPENSE, status = CategoryStatus.ACTIVE),

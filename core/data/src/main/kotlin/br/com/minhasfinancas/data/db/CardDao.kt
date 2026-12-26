@@ -124,6 +124,21 @@ interface CardDao {
     @Query("SELECT * FROM card_payments WHERE invoiceId = :invoiceId ORDER BY paymentEpochDay DESC, id DESC")
     fun observeInvoicePayments(invoiceId: Long): Flow<List<CardPaymentEntity>>
 
+    @Query(
+        """
+        SELECT i.amountCents AS amountCents,
+               p.categoryId AS categoryId,
+               inv.dueEpochDay AS dueEpochDay
+        FROM card_installments i
+        INNER JOIN card_purchases p ON p.id = i.purchaseId
+        INNER JOIN card_invoices inv ON inv.id = i.invoiceId
+        WHERE i.status = 'ACTIVE'
+          AND inv.dueEpochDay >= :fromDay
+          AND inv.dueEpochDay <= :toDay
+        """,
+    )
+    suspend fun getActiveInstallmentSpendsInRange(fromDay: Long, toDay: Long): List<CardInstallmentSpendRow>
+
     @Query("SELECT * FROM card_purchases WHERE cardId = :cardId ORDER BY purchaseEpochDay DESC, id DESC")
     fun observePurchases(cardId: Long): Flow<List<CardPurchaseEntity>>
 

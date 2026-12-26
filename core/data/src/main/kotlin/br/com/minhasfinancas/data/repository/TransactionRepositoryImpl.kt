@@ -79,6 +79,15 @@ class TransactionRepositoryImpl @Inject constructor(
         dao.cancelEntry(id = id, cancelledAt = System.currentTimeMillis())
     }
 
+    override suspend fun settleTransaction(id: Long, settledDate: LocalDate) {
+        val now = System.currentTimeMillis()
+        dao.settleEntry(
+            id = id,
+            settledOnEpochDay = settledDate.toEpochDay(),
+            updatedAt = now,
+        )
+    }
+
     override fun observeTransferById(transferId: Long): Flow<Transfer?> =
         dao.observeTransferById(transferId).map { it?.toDomain() }
 

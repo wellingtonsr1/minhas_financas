@@ -227,6 +227,7 @@ private fun TransactionRow(
     onClick: () -> Unit,
 ) {
     val isCancelled = entry.status == TransactionStatus.CANCELLED
+    val isPending = entry.status == TransactionStatus.PENDING
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -247,7 +248,11 @@ private fun TransactionRow(
                 )
                 val subtitle = listOfNotNull(accountName, categoryName).joinToString(" • ")
                 Text(
-                    text = if (isCancelled) "$subtitle • Cancelado" else subtitle,
+                    text = when {
+                        isCancelled -> "$subtitle • Cancelado"
+                        isPending -> "$subtitle • Previsto"
+                        else -> subtitle
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

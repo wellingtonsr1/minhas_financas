@@ -43,4 +43,15 @@ interface LedgerEntryDao {
 
     @Query("SELECT * FROM ledger_entries WHERE transferId = :transferId ORDER BY id")
     suspend fun getByTransferId(transferId: Long): List<LedgerEntryEntity>
+
+    @Query(
+        """
+        SELECT * FROM ledger_entries
+        WHERE kind = 'EXPENSE'
+          AND status = 'SETTLED'
+          AND occurredOnEpochDay >= :fromDay
+          AND occurredOnEpochDay <= :toDay
+        """,
+    )
+    suspend fun getSettledExpensesInRange(fromDay: Long, toDay: Long): List<LedgerEntryEntity>
 }
