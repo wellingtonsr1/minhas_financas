@@ -1,0 +1,12 @@
+<resources>
+    <string name="categories_title">Categorias</string>
+    <string name="categories_new">Nova categoria</string>
+    <string name="categories_empty">Nenhuma categoria</string>
+    <string name="categories_save">Salvar</string>
+    <string name="categories_name">Nome</string>
+    <string name="categories_type">Tipo</string>
+    <string name="categories_income">Receita</string>
+    <string name="categories_expense">Despesa</string>
+    <string name="categories_archive">Arquivar</string>
+    <string name="categories_reactivate">Reativar</string>
+</resources>

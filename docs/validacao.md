@@ -137,3 +137,20 @@ leitura de código.
 - Tema escuro (não validado em aparelho).
 - Responsividade em tablet (não validada).
 - Medição de 60 fps nas telas novas.
+
+
+---
+
+## SPEC 003 — Categorias (implementação parcial)
+
+Implementado: domínio, persistência (Room v3, migração 2→3), repositório, módulo
+feature:categories (lista com pesquisa/filtros/ordenação, formulário com tipo e
+subcategoria, arquivar/reativar), navegação, seed de categorias padrão.
+
+Testes:
+- Unitários de `feature:categories`: passaram.
+- Instrumentados: `CategoryDaoTest`, `Migration2To3Test` criados (execução depende de
+  emulador/dispositivo).
+
+Pendências: revisão visual, validação em aparelho físico, testes de acessibilidade e
+responsividade.
